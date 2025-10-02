@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatwell 4.0 - AI Asistan</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ff6b6b 100%);
+            background-size: 400% 400%;
+            animation: gradientRotate 8s ease infinite;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes gradientRotate {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 100% 50%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ff6b6b 100%);
+            background-size: 400% 400%;
+            animation: gradientRotate 8s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 30px;
+            animation: slideUp 1s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .loading-bar-container {
+            width: 300px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #44bd32, #f39c12, #e74c3c);
+            border-radius: 10px;
+            animation: loadingProgress 3s ease-in-out;
+            transform: translateX(-100%);
+        }
+
+        @keyframes loadingProgress {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(0%); }
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 18px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .main-content {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .google-profile {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 25px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .google-profile img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .dark-theme {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 50%, #1a252f 100%);
+            background-size: 400% 400%;
+            animation: gradientRotate 8s ease infinite;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #667eea, #764ba2, #ff6b6b);
+            background-size: 300% 300%;
+            animation: gradientShift 3s ease infinite;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .logo-text {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .version {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .chat-container {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+            max-height: 600px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            opacity: 0;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .ai-avatar {
+            background: linear-gradient(45deg, #4ecdc4, #44bd32);
+        }
+
+        .message-content {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px;
+            border-radius: 20px;
+            max-width: 70%;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .user .message-content {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            max-width: 200px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .input-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .message-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 15px;
+            font-size: 16px;
+            outline: none;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+        }
+
+        .send-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .dark-theme .modal-content {
+            background: #34495e;
+            color: white;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .dark-theme .modal-header {
+            border-bottom-color: #555;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .dark-theme .close-btn {
+            color: #ccc;
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .dark-theme .setting-label {
+            color: white;
+        }
+
+        .setting-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .dark-theme .setting-select {
+            background: #2c3e50;
+            border-color: #555;
+            color: white;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .wikipedia-result {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .wikipedia-image {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .logo-text {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">Chatwell 4.0</div>
+        <div class="loading-bar-container">
+            <div class="loading-bar"></div>
+        </div>
+        <div class="loading-text">Sunucuya bağlanıyor...</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="container">
+            <div class="header">
+                <div class="logo">
+                    <div class="logo-icon">CW</div>
+                    <div>
+                        <span class="logo-text" data-tr="Chatwell">Chatwell</span>
+                        <span class="version">4.0</span>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <div class="google-profile" id="googleProfile">
+                        <img id="profileImage" src="" alt="Profile">
+                        <span id="profileName">Kullanıcı</span>
+                    </div>
+                    <button class="control-btn" onclick="signInWithGoogle()" id="signInBtn" data-tr="Google ile Giriş">🔐 Google ile Giriş</button>
+                    <button class="control-btn" onclick="openSettings()" data-tr="Ayarlar">⚙️ Ayarlar</button>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="messages" id="messages">
+                    <div class="message">
+                        <div class="message-avatar ai-avatar">CW</div>
+                        <div class="message-content">
+                            <span id="welcomeMessage" data-tr="Merhaba! Ben Chatwell 4.0, gelişmiş AI asistanınızım. Size nasıl yardımcı olabilirim? Makarna tarifi, bilimsel sorular, genel bilgiler - her konuda yardımcı olmaya hazırım! 😊">
+                                Merhaba! Ben Chatwell 4.0, gelişmiş AI asistanınızım. Size nasıl yardımcı olabilirim? Makarna tarifi, bilimsel sorular, genel bilgiler - her konuda yardımcı olmaya hazırım! 😊
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="message typing-indicator" id="typingIndicator">
+                    <div class="message-avatar ai-avatar">CW</div>
+                    <div class="typing-indicator">
+                        <span data-tr="Yazıyor">Yazıyor</span>...
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-container">
+                <textarea 
+                    class="message-input" 
+                    id="messageInput" 
+                    placeholder="Mesajınızı yazın... (örn: makarna nasıl yapılır?)"
+                    data-placeholder-tr="Mesajınızı yazın... (örn: makarna nasıl yapılır?)"
+                    rows="1"
+                ></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()" data-tr="Gönder">Gönder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 data-tr="Ayarlar">Ayarlar</h2>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+            
+            <div class="setting-group">
+                <label class="setting-label" data-tr="Dil Seçimi">Dil Seçimi</label>
+                <select class="setting-select" id="languageSelect" onchange="changeLanguage()">
+                    <option value="tr">🇹🇷 Türkçe</option>
+                    <option value="en">🇺🇸 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="pt">🇵🇹 Português</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                </select>
+            </div>
+
+            <div class="setting-group">
+                <label class="setting-label" data-tr="Koyu Tema">Koyu Tema</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="darkThemeToggle" onchange="toggleDarkTheme()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-group">
+                <h3 data-tr="Hakkımızda">Hakkımızda</h3>
+                <p data-tr="Wellme markası tarafından geliştirilen Chatwell 4.0, yapay zeka destekli gelişmiş asistan uygulamasıdır.">
+                    <strong>Wellme</strong> markası tarafından geliştirilen Chatwell 4.0, yapay zeka destekli gelişmiş asistan uygulamasıdır.
+                </p>
+                
+                <h4 data-tr="Sürüm 4.0 İyileştirmeleri">Sürüm 4.0 İyileştirmeleri:</h4>
+                <ul>
+                    <li data-tr="Gelişmiş yemek tarifi sistemi">🍽️ Gelişmiş yemek tarifi sistemi</li>
+                    <li data-tr="Görsel destekli cevaplar">🖼️ Görsel destekli cevaplar</li>
+                    <li data-tr="Google profil entegrasyonu">👤 Google profil entegrasyonu</li>
+                    <li data-tr="Yazım hatası toleransı">✍️ Yazım hatası toleransı</li>
+                    <li data-tr="8+ dil desteği">🌍 8+ dil desteği</li>
+                    <li data-tr="Koyu tema seçeneği">🌙 Koyu tema seçeneği</li>
+                    <li data-tr="Gelişmiş animasyonlar">✨ Gelişmiş animasyonlar</li>
+                    <li data-tr="Akıllı içerik analizi">🧠 Akıllı içerik analizi</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLanguage = 'tr';
+        let isTyping = false;
+        let currentUser = null;
+
+        // Language translations
+        const translations = {
+            tr: {
+                "Chatwell": "Chatwell",
+                "Google ile Giriş": "Google ile Giriş",
+                "Ayarlar": "Ayarlar",
+                "Merhaba! Ben Chatwell 4.0, gelişmiş AI asistanınızım. Size nasıl yardımcı olabilirim? Makarna tarifi, bilimsel sorular, genel bilgiler - her konuda yardımcı olmaya hazırım! 😊": "Merhaba! Ben Chatwell 4.0, gelişmiş AI asistanınızım. Size nasıl yardımcı olabilirim? Makarna tarifi, bilimsel sorular, genel bilgiler - her konuda yardımcı olmaya hazırım! 😊",
+                "Mesajınızı yazın... (örn: makarna nasıl yapılır?)": "Mesajınızı yazın... (örn: makarna nasıl yapılır?)",
+                "Gönder": "Gönder",
+                "Yazıyor": "Yazıyor",
+                "Dil Seçimi": "Dil Seçimi",
+                "Koyu Tema": "Koyu Tema",
+                "Hakkımızda": "Hakkımızda",
+                "Wellme markası tarafından geliştirilen Chatwell 4.0, yapay zeka destekli gelişmiş asistan uygulamasıdır.": "Wellme markası tarafından geliştirilen Chatwell 4.0, yapay zeka destekli gelişmiş asistan uygulamasıdır.",
+                "Sürüm 4.0 İyileştirmeleri": "Sürüm 4.0 İyileştirmeleri:",
+                "Gelişmiş yemek tarifi sistemi": "🍽️ Gelişmiş yemek tarifi sistemi",
+                "Görsel destekli cevaplar": "🖼️ Görsel destekli cevaplar",
+                "Google profil entegrasyonu": "👤 Google profil entegrasyonu",
+                "Yazım hatası toleransı": "✍️ Yazım hatası toleransı",
+                "8+ dil desteği": "🌍 8+ dil desteği",
+                "Koyu tema seçeneği": "🌙 Koyu tema seçeneği",
+                "Gelişmiş animasyonlar": "✨ Gelişmiş animasyonlar",
+                "Akıllı içerik analizi": "🧠 Akıllı içerik analizi"
+            },
+            en: {
+                "Chatwell": "Chatwell",
+                "Google ile Giriş": "Sign in with Google",
+                "Ayarlar": "Settings",
+                "Merhaba! Ben Chatwell 4.0, gelişmiş AI asistanınızım. Size nasıl yardımcı olabilirim? Makarna tarifi, bilimsel sorular, genel bilgiler - her konuda yardımcı olmaya hazırım! 😊": "Hello! I'm Chatwell 4.0, your advanced AI assistant. How can I help you? Pasta recipes, scientific questions, general information - I'm ready to help with any topic! 😊",
+                "Mesajınızı yazın... (örn: makarna nasıl yapılır?)": "Type your message... (e.g: how to make pasta?)",
+                "Gönder": "Send",
+                "Yazıyor": "Typing",
+                "Dil Seçimi": "Language Selection",
+                "Koyu Tema": "Dark Theme",
+                "Hakkımızda": "About Us",
+                "Wellme markası tarafından geliştirilen Chatwell 4.0, yapay zeka destekli gelişmiş asistan uygulamasıdır.": "Chatwell 4.0 is an advanced AI-powered assistant application developed by Wellme brand.",
+                "Sürüm 4.0 İyileştirmeleri": "Version 4.0 Improvements:",
+                "Gelişmiş yemek tarifi sistemi": "🍽️ Advanced recipe system",
+                "Görsel destekli cevaplar": "🖼️ Visual-supported answers",
+                "Google profil entegrasyonu": "👤 Google profile integration",
+                "Yazım hatası toleransı": "✍️ Spelling error tolerance",
+                "8+ dil desteği": "🌍 8+ language support",
+                "Koyu tema seçeneği": "🌙 Dark theme option",
+                "Gelişmiş animasyonlar": "✨ Advanced animations",
+                "Akıllı içerik analizi": "🧠 Smart content analysis"
+            }
+        };
+
+        // Initialize app with loading screen
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show loading screen for 3.5 seconds
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                setTimeout(() => {
+                    document.getElementById('mainContent').classList.add('visible');
+                }, 200);
+            }, 3500);
+
+            const messageInput = document.getElementById('messageInput');
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Auto-resize textarea
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+
+            // Check for existing Google login
+            checkGoogleLogin();
+        });
+
+        function checkGoogleLogin() {
+            // Simulate checking for Google login
+            const savedUser = localStorage.getItem('googleUser');
+            if (savedUser) {
+                const user = JSON.parse(savedUser);
+                showGoogleProfile(user);
+            }
+        }
+
+        function showGoogleProfile(user) {
+            currentUser = user;
+            document.getElementById('googleProfile').style.display = 'flex';
+            document.getElementById('profileImage').src = user.picture || 'https://via.placeholder.com/32';
+            document.getElementById('profileName').textContent = user.name || 'Kullanıcı';
+            document.getElementById('signInBtn').style.display = 'none';
+            
+            // Update welcome message with user name
+            const welcomeMsg = document.getElementById('welcomeMessage');
+            welcomeMsg.textContent = `Merhaba ${user.name}! Ben Chatwell 4.0, gelişmiş AI asistanınızım. Size nasıl yardımcı olabilirim? Yemek tarifleri, bilimsel sorular, genel bilgiler - her konuda yardımcı olmaya hazırım! 😊`;
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message || isTyping) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Process message
+            setTimeout(() => {
+                processMessage(message);
+            }, 1000 + Math.random() * 2000);
+        }
+
+        function addMessage(content, sender) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${sender}-avatar`;
+            avatar.textContent = sender === 'user' ? 'U' : 'CW';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentDiv);
+            messagesContainer.appendChild(messageDiv);
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            isTyping = true;
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'flex';
+            document.getElementById('sendBtn').disabled = true;
+            
+            const messagesContainer = document.getElementById('messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            isTyping = false;
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'none';
+            document.getElementById('sendBtn').disabled = false;
+        }
+
+        async function processMessage(message) {
+            // Simulate AI processing with natural responses
+            const responses = await generateResponse(message);
+            
+            hideTypingIndicator();
+            
+            // Add AI response with animated typing effect
+            for (let i = 0; i < responses.length; i++) {
+                setTimeout(() => {
+                    addAnimatedMessage(responses[i], 'ai');
+                }, i * 1000);
+            }
+        }
+
+        function addAnimatedMessage(content, sender) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${sender}-avatar`;
+            avatar.textContent = sender === 'user' ? 'U' : 'CW';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentDiv);
+            messagesContainer.appendChild(messageDiv);
+            
+            // Animate typing effect
+            typeWriter(contentDiv, content, 15);
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function typeWriter(element, text, speed) {
+            let i = 0;
+            element.innerHTML = '';
+            
+            function type() {
+                if (i < text.length) {
+                    // Handle HTML tags
+                    if (text.charAt(i) === '<') {
+                        let tagEnd = text.indexOf('>', i);
+                        if (tagEnd !== -1) {
+                            element.innerHTML += text.substring(i, tagEnd + 1);
+                            i = tagEnd + 1;
+                        } else {
+                            element.innerHTML += text.charAt(i);
+                            i++;
+                        }
+                    } else {
+                        element.innerHTML += text.charAt(i);
+                        i++;
+                    }
+                    
+                    // Scroll to bottom during typing
+                    const messagesContainer = document.getElementById('messages');
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    
+                    setTimeout(type, speed);
+                }
+            }
+            
+            type();
+        }
+
+        async function generateResponse(message) {
+            // Advanced message preprocessing with better normalization
+            const correctedMessage = fixSpellingErrors(message.toLowerCase());
+            const processedMessage = analyzeMessageContext(correctedMessage);
+            
+            // Ultra-advanced question understanding system
+            const questionAnalysis = performDeepQuestionAnalysis(processedMessage, message);
+            
+            // Generate personalized greeting if user is logged in
+            const greeting = currentUser ? `${currentUser.name}` : '';
+            
+            // Smart routing based on comprehensive analysis
+            return await routeResponseBasedOnAnalysis(questionAnalysis, processedMessage, message, greeting);
+        }
+
+        function performDeepQuestionAnalysis(processedMessage, originalMessage) {
+            const analysis = {
+                intent: 'unknown',
+                confidence: 0,
+                questionType: [],
+                topics: [],
+                entities: [],
+                sentiment: 'neutral',
+                urgency: 'normal',
+                complexity: 'simple',
+                language: detectLanguage(processedMessage),
+                keywords: extractKeywords(processedMessage),
+                mainSubject: extractMainSubject(processedMessage, originalMessage),
+                isSelfReferential: false,
+                contextualClues: []
+            };
+
+            // Ultra-Advanced Intent Detection with Smart Pattern Matching
+            const intentPatterns = {
+                selfReferential: {
+                    patterns: [
+                        /(?:sen|siz|chatwell|wellme|ai|asistan|bot)\s+(.+?)\s*\??/i,
+                        /(?:kendi|kendini|kendin)\s+(.+?)\s*\??/i,
+                        /(?:kim|ne|nasıl)\s+(?:sin|siniz|sın|sınız)\s*\??/i,
+                        /(?:hangi|ne\s+tür|ne\s+çeşit)\s+(?:bir\s+)?(?:ai|asistan|bot|program)\s*\??/i,
+                        /(?:yapabilir\s+misin|edebilir\s+misin|bilir\s+misin)\s*\??/i,
+                        /(?:özellik|yetenek|beceri|fonksiyon)(?:lerin|lerin\s+neler)\s*\??/i,
+                        /(?:nasıl\s+çalış|nasıl\s+çalışır|nasıl\s+çalışıyor)(?:sun|sın|sınız)?\s*\??/i,
+                        /(?:who|what|how)\s+are\s+you\??/i,
+                        /(?:what\s+can\s+you|can\s+you)\s+(.+?)\??/i,
+                        /(?:tell\s+me\s+about\s+yourself|about\s+you)\s*\??/i,
+                        /(?:your|you)\s+(.+?)\??/i
+                    ],
+                    weight: 1.5
+                },
+                research: {
+                    patterns: [
+                        /(.+?)\s+nedir\??/i,
+                        /(.+?)\s+ne\s+demek\??/i,
+                        /(.+?)\s+hakkında\s+(?:bilgi|araştır|anlat)/i,
+                        /(.+?)\s+kimdir\??/i,
+                        /(.+?)\s+nasıl\s+bir\s+(?:şey|kavram|konu)/i,
+                        /(.+?)\s+ne\s+anlama\s+geliyor/i,
+                        /(.+?)\s+(?:tanımı|açıklama|detay)/i,
+                        /(.+?)\s+(?:açıkla|anlat|öğret)/i,
+                        /(?:what\s+is|who\s+is)\s+(.+?)\??/i,
+                        /(?:tell\s+me\s+about|explain)\s+(.+)/i,
+                        /(.+?)\s+(?:örnekleri|çeşitleri|türleri)/i,
+                        /(.+?)\s+(?:faydaları|zararları|etkileri)/i,
+                        /(.+?)\s+(?:tarihi|geçmişi|kökleri)/i
+                    ],
+                    weight: 1.0
+                },
+                recipe: {
+                    patterns: [
+                        /(.+?)\s+(?:nasıl\s+(?:yapılır|pişirilir|hazırlanır))/i,
+                        /(.+?)\s+(?:tarif|recipe|yapım)/i,
+                        /(.+?)\s+(?:malzeme|ingredient)/i,
+                        /(.+?)\s+(?:pişir|cook|yap)/i,
+                        /how\s+to\s+(?:make|cook)\s+(.+)/i
+                    ],
+                    foods: ['makarna', 'pilav', 'çorba', 'köfte', 'börek', 'pizza', 'kek', 'pasta', 'kebap', 'dolma', 'sarma', 'mantı', 'lahmacun', 'pide'],
+                    weight: 1.2
+                },
+                greeting: {
+                    patterns: [
+                        /^(?:merhaba|selam|hello|hi|hey|günaydın|iyi\s+akşamlar)/i,
+                        /(?:nasılsın|naber|how\s+are\s+you)/i
+                    ],
+                    weight: 0.8
+                },
+                howto: {
+                    patterns: [
+                        /(.+?)\s+nasıl\s+(?:yapılır|olur|edilir)/i,
+                        /(.+?)\s+nasıl\s+(?:kullanılır|çalışır)/i,
+                        /how\s+to\s+(.+)/i,
+                        /how\s+do\s+(?:i|you)\s+(.+)/i
+                    ],
+                    weight: 1.0
+                },
+                help: {
+                    patterns: [
+                        /(?:yardım|help|destek|support)/i,
+                        /(?:çöz|solve|bul|find)/i,
+                        /(?:öğren|learn|öğret|teach)/i,
+                        /(?:göster|show)/i
+                    ],
+                    weight: 0.9
+                },
+                appreciation: {
+                    patterns: [
+                        /(?:teşekkür|sağol|thanks|thank\s+you)/i,
+                        /(?:harika|mükemmel|süper|güzel|çok\s+iyi|bravo|tebrikler)/i
+                    ],
+                    weight: 0.7
+                }
+            };
+
+            // Check for self-referential questions first
+            analysis.isSelfReferential = checkSelfReferential(processedMessage, originalMessage);
+            
+            // Ultra-Advanced Intent Detection with Subject Extraction
+            let maxConfidence = 0;
+            let detectedIntent = 'unknown';
+            let extractedSubject = '';
+
+            for (const [intent, config] of Object.entries(intentPatterns)) {
+                let confidence = 0;
+                let currentSubject = '';
+                
+                // Advanced Pattern matching with subject extraction
+                for (const pattern of config.patterns) {
+                    const match = pattern.exec(processedMessage);
+                    if (match) {
+                        confidence += (config.weight || 1.0) * 0.4;
+                        
+                        // Extract subject from capture group
+                        if (match[1] && match[1].trim()) {
+                            currentSubject = match[1].trim();
+                            confidence += 0.3; // Bonus for having a clear subject
+                        }
+                        
+                        // Special handling for self-referential questions
+                        if (intent === 'selfReferential') {
+                            analysis.isSelfReferential = true;
+                            confidence += 0.4; // Extra boost for self-referential
+                        }
+                    }
+                }
+
+                // Special handling for recipes with food detection
+                if (intent === 'recipe' && config.foods) {
+                    for (const food of config.foods) {
+                        if (processedMessage.includes(food)) {
+                            confidence += 0.4;
+                            if (!currentSubject) currentSubject = food;
+                        }
+                    }
+                }
+
+                // Context boosting for questions
+                if ((intent === 'research' || intent === 'howto') && 
+                    (processedMessage.includes('?') || processedMessage.includes('mı') || processedMessage.includes('mi'))) {
+                    confidence += 0.2;
+                }
+
+                // Boost confidence if we found a clear subject
+                if (currentSubject && currentSubject.length > 2) {
+                    confidence += 0.2;
+                }
+
+                if (confidence > maxConfidence) {
+                    maxConfidence = confidence;
+                    detectedIntent = intent;
+                    extractedSubject = currentSubject;
+                }
+            }
+
+            analysis.intent = detectedIntent;
+            analysis.confidence = Math.min(maxConfidence, 1.0);
+            analysis.extractedSubject = extractedSubject;
+
+            // Question Type Analysis
+            const questionTypes = {
+                'what': /(?:ne|nedir|ne\s+demek|what)/i,
+                'how': /(?:nasıl|how)/i,
+                'why': /(?:neden|niçin|niye|why)/i,
+                'when': /(?:ne\s+zaman|when)/i,
+                'where': /(?:nerede|where)/i,
+                'who': /(?:kim|kimdir|who)/i,
+                'which': /(?:hangi|which)/i,
+                'yesno': /(?:mı\?|mi\?|mu\?|mü\?|var\s+mı|yok\s+mu)/i
+            };
+
+            for (const [type, pattern] of Object.entries(questionTypes)) {
+                if (pattern.test(processedMessage)) {
+                    analysis.questionType.push(type);
+                }
+            }
+
+            // Topic Detection with Weighted Scoring
+            const topicKeywords = {
+                technology: {
+                    keywords: ['teknoloji', 'bilgisayar', 'internet', 'yazılım', 'uygulama', 'program', 'telefon', 'tablet', 'laptop', 'windows', 'android', 'ios', 'wifi', 'bluetooth', 'sosyal medya', 'instagram', 'facebook', 'whatsapp', 'google', 'apple', 'microsoft'],
+                    weight: 1.0
+                },
+                food: {
+                    keywords: ['yemek', 'tarif', 'makarna', 'pilav', 'çorba', 'köfte', 'börek', 'pizza', 'kek', 'pasta', 'kebap', 'dolma', 'sarma', 'mantı', 'lahmacun', 'pide', 'malzeme', 'pişir', 'cook', 'recipe'],
+                    weight: 1.2
+                },
+                health: {
+                    keywords: ['sağlık', 'hastalık', 'doktor', 'ilaç', 'egzersiz', 'diyet', 'kilo', 'spor', 'fitness', 'beslenme', 'vitamin', 'ağrı', 'baş ağrısı', 'grip', 'soğuk algınlığı'],
+                    weight: 1.0
+                },
+                education: {
+                    keywords: ['okul', 'ders', 'öğretmen', 'sınav', 'ödev', 'eğitim', 'üniversite', 'lise', 'matematik', 'fizik', 'kimya', 'tarih', 'coğrafya', 'edebiyat', 'öğrenmek'],
+                    weight: 1.0
+                },
+                travel: {
+                    keywords: ['seyahat', 'tatil', 'uçak', 'otel', 'gezi', 'ülke', 'şehir', 'istanbul', 'ankara', 'izmir', 'antalya', 'kapadokya', 'pamukkale', 'bodrum', 'marmaris'],
+                    weight: 1.0
+                },
+                entertainment: {
+                    keywords: ['film', 'müzik', 'oyun', 'kitap', 'dizi', 'eğlence', 'netflix', 'youtube', 'spotify', 'sinema', 'tiyatro', 'konser', 'festival'],
+                    weight: 1.0
+                },
+                shopping: {
+                    keywords: ['alışveriş', 'satın al', 'fiyat', 'ucuz', 'pahalı', 'indirim', 'kampanya', 'mağaza', 'online', 'sipariş', 'kargo'],
+                    weight: 1.0
+                },
+                weather: {
+                    keywords: ['hava', 'hava durumu', 'sıcaklık', 'yağmur', 'kar', 'güneş', 'bulut', 'rüzgar', 'soğuk', 'sıcak', 'mevsim'],
+                    weight: 1.0
+                },
+                finance: {
+                    keywords: ['para', 'maaş', 'bütçe', 'tasarruf', 'kredi', 'banka', 'yatırım', 'borsa', 'döviz', 'euro', 'dolar', 'tl'],
+                    weight: 1.0
+                }
+            };
+
+            for (const [topic, config] of Object.entries(topicKeywords)) {
+                let score = 0;
+                for (const keyword of config.keywords) {
+                    if (processedMessage.includes(keyword)) {
+                        score += config.weight;
+                    }
+                }
+                if (score > 0) {
+                    analysis.topics.push({ topic, score });
+                }
+            }
+
+            // Sort topics by score
+            analysis.topics.sort((a, b) => b.score - a.score);
+
+            // Entity Extraction (simple version)
+            const entities = extractEntities(processedMessage);
+            analysis.entities = entities;
+
+            // Sentiment Analysis
+            analysis.sentiment = analyzeSentiment(processedMessage);
+
+            // Urgency Detection
+            const urgentWords = ['acil', 'hemen', 'şimdi', 'urgent', 'asap', 'immediately'];
+            if (urgentWords.some(word => processedMessage.includes(word))) {
+                analysis.urgency = 'high';
+            }
+
+            // Complexity Assessment
+            const wordCount = processedMessage.split(' ').length;
+            if (wordCount > 15 || analysis.questionType.length > 2) {
+                analysis.complexity = 'complex';
+            } else if (wordCount > 8) {
+                analysis.complexity = 'medium';
+            }
+
+            return analysis;
+        }
+
+        function extractMainSubject(processedMessage, originalMessage) {
+            // Advanced subject extraction patterns
+            const subjectPatterns = [
+                // Turkish patterns
+                /^(.+?)\s+nedir\??$/i,
+                /^(.+?)\s+ne\s+demek\??$/i,
+                /^(.+?)\s+hakkında/i,
+                /^(.+?)\s+kimdir\??$/i,
+                /^(.+?)\s+nasıl\s+(?:yapılır|olur|edilir)/i,
+                /^(.+?)\s+ne\s+anlama\s+geliyor/i,
+                /^(.+?)\s+tanımı/i,
+                /^(.+?)\s+açıkla/i,
+                /^(.+?)\s+anlat/i,
+                
+                // English patterns
+                /^what\s+is\s+(.+?)\??$/i,
+                /^who\s+is\s+(.+?)\??$/i,
+                /^tell\s+me\s+about\s+(.+)$/i,
+                /^explain\s+(.+)$/i,
+                /^how\s+to\s+(.+)$/i
+            ];
+            
+            // Try to extract subject using patterns
+            for (const pattern of subjectPatterns) {
+                const match = pattern.exec(processedMessage.trim());
+                if (match && match[1]) {
+                    return match[1].trim();
+                }
+            }
+            
+            // Fallback: try to find the main noun/subject
+            const words = processedMessage.split(' ');
+            const stopWords = ['bir', 'bu', 'şu', 've', 'ile', 'için', 'da', 'de', 'ki', 'mi', 'mı', 'mu', 'mü', 'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'nasıl', 'ne', 'nedir', 'what', 'how', 'who', 'where', 'when', 'why'];
+            
+            // Find the longest meaningful word that's not a stop word
+            let bestSubject = '';
+            for (const word of words) {
+                const cleanWord = word.replace(/[.,!?;:]+$/, '').toLowerCase();
+                if (cleanWord.length > bestSubject.length && 
+                    !stopWords.includes(cleanWord) && 
+                    cleanWord.length > 2) {
+                    bestSubject = cleanWord;
+                }
+            }
+            
+            return bestSubject;
+        }
+
+        function detectLanguage(text) {
+            const turkishChars = /[çğıöşüÇĞIİÖŞÜ]/;
+            const turkishWords = ['ve', 'bir', 'bu', 'da', 'de', 'ile', 'için', 'var', 'yok', 'nasıl', 'ne', 'nedir'];
+            
+            if (turkishChars.test(text) || turkishWords.some(word => text.includes(word))) {
+                return 'tr';
+            }
+            return 'en';
+        }
+
+        function extractKeywords(text) {
+            const stopWords = ['bir', 'bu', 'şu', 've', 'ile', 'için', 'da', 'de', 'ki', 'mi', 'mı', 'mu', 'mü', 'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by'];
+            const words = text.toLowerCase().split(/\s+/).filter(word => 
+                word.length > 2 && 
+                !stopWords.includes(word) && 
+                !/^\d+$/.test(word)
+            );
+            
+            // Count frequency
+            const frequency = {};
+            words.forEach(word => {
+                frequency[word] = (frequency[word] || 0) + 1;
+            });
+            
+            // Return top keywords
+            return Object.entries(frequency)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 5)
+                .map(([word]) => word);
+        }
+
+        function extractEntities(text) {
+            const entities = [];
+            
+            // Food entities
+            const foods = ['makarna', 'pilav', 'çorba', 'köfte', 'börek', 'pizza', 'kek', 'pasta'];
+            foods.forEach(food => {
+                if (text.includes(food)) {
+                    entities.push({ type: 'food', value: food });
+                }
+            });
+            
+            // City entities
+            const cities = ['istanbul', 'ankara', 'izmir', 'antalya', 'bursa', 'adana'];
+            cities.forEach(city => {
+                if (text.includes(city)) {
+                    entities.push({ type: 'city', value: city });
+                }
+            });
+            
+            return entities;
+        }
+
+        function checkSelfReferential(processedMessage, originalMessage) {
+            // Comprehensive self-referential detection
+            const selfIndicators = [
+                // Direct references
+                'sen', 'siz', 'chatwell', 'wellme', 'ai', 'asistan', 'bot',
+                'kendi', 'kendini', 'kendin', 'kendine', 'kendinden',
+                
+                // Question patterns about me
+                'kim sin', 'ne sin', 'nasıl sin', 'hangi sin',
+                'kim sın', 'ne sın', 'nasıl sın', 'hangi sın',
+                'kimsin', 'nesin', 'nasılsın', 'hangisin',
+                
+                // Capability questions
+                'yapabilir misin', 'edebilir misin', 'bilir misin',
+                'yapabiliyor musun', 'edebiliyor musun', 'biliyor musun',
+                
+                // Feature questions
+                'özellik', 'yetenek', 'beceri', 'fonksiyon', 'sürüm',
+                'nasıl çalış', 'nasıl çalışır', 'nasıl çalışıyor',
+                
+                // English equivalents
+                'who are you', 'what are you', 'how are you',
+                'what can you', 'can you', 'your', 'yourself'
+            ];
+            
+            // Check for self-referential patterns
+            const lowerMessage = processedMessage.toLowerCase();
+            const lowerOriginal = originalMessage.toLowerCase();
+            
+            // Direct word matching
+            for (const indicator of selfIndicators) {
+                if (lowerMessage.includes(indicator) || lowerOriginal.includes(indicator)) {
+                    return true;
+                }
+            }
+            
+            // Pattern-based detection
+            const selfPatterns = [
+                /(?:sen|siz)\s+(?:kim|ne|nasıl|hangi)/i,
+                /(?:kendi|kendini|kendin)\s+(?:tanıt|anlat|açıkla)/i,
+                /(?:chatwell|wellme|ai|asistan|bot)\s+(?:nedir|kimdir|nasıl)/i,
+                /(?:yapabilir|edebilir|bilir)\s+(?:misin|musun)/i,
+                /(?:özellik|yetenek|beceri)(?:lerin|lerin\s+neler)/i,
+                /(?:nasıl\s+çalış|çalışma\s+prensip)/i,
+                /(?:hangi\s+(?:ai|asistan|bot|program))/i,
+                /(?:sürüm|versiyon)\s+(?:kaç|ne)/i
+            ];
+            
+            for (const pattern of selfPatterns) {
+                if (pattern.test(lowerMessage) || pattern.test(lowerOriginal)) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
+        function analyzeSentiment(text) {
+            const positiveWords = ['güzel', 'harika', 'mükemmel', 'süper', 'çok iyi', 'seviyorum', 'beğendim', 'teşekkür'];
+            const negativeWords = ['kötü', 'berbat', 'hiç', 'yok', 'olmaz', 'problem', 'sorun', 'zor'];
+            
+            let positiveScore = 0;
+            let negativeScore = 0;
+            
+            positiveWords.forEach(word => {
+                if (text.includes(word)) positiveScore++;
+            });
+            
+            negativeWords.forEach(word => {
+                if (text.includes(word)) negativeScore++;
+            });
+            
+            if (positiveScore > negativeScore) return 'positive';
+            if (negativeScore > positiveScore) return 'negative';
+            return 'neutral';
+        }
+
+        async function routeResponseBasedOnAnalysis(analysis, processedMessage, originalMessage, greeting) {
+            // Ultra-Smart routing with subject-aware responses
+            console.log('Analysis:', analysis); // Debug log
+            
+            // Priority routing for self-referential questions
+            if (analysis.isSelfReferential || analysis.intent === 'selfReferential') {
+                return getSelfReferentialResponse(originalMessage, processedMessage, greeting, analysis);
+            }
+            
+            // High confidence routing with subject extraction
+            if (analysis.confidence > 0.6) {
+                switch (analysis.intent) {
+                    case 'research':
+                        const subject = analysis.extractedSubject || analysis.mainSubject;
+                        if (subject) {
+                            return await getSmartResearchResponse(subject, originalMessage, greeting, analysis);
+                        }
+                        return await getWellmeInfo(processedMessage, greeting);
+                        
+                    case 'recipe':
+                        return await getRecipeFromWellme(processedMessage, greeting);
+                        
+                    case 'howto':
+                        const howtoSubject = analysis.extractedSubject || analysis.mainSubject;
+                        return await getHowToResponse(howtoSubject, originalMessage, greeting);
+                        
+                    case 'greeting':
+                        return getGreetingResponse(greeting);
+                        
+                    case 'appreciation':
+                        return getAppreciationResponse(greeting);
+                        
+                    case 'help':
+                        return getPracticalHelp(processedMessage, greeting);
+                }
+            }
+
+            // Medium confidence routing with enhanced logic
+            if (analysis.confidence > 0.3) {
+                // Check if it's a research question even with medium confidence
+                if (processedMessage.includes('nedir') || processedMessage.includes('ne demek') || 
+                    processedMessage.includes('hakkında') || processedMessage.includes('kimdir') ||
+                    processedMessage.includes('what is') || processedMessage.includes('who is')) {
+                    
+                    const subject = analysis.extractedSubject || analysis.mainSubject || extractFallbackSubject(processedMessage);
+                    if (subject) {
+                        return await getSmartResearchResponse(subject, originalMessage, greeting, analysis);
+                    }
+                }
+            }
+
+            // Topic-based routing
+            if (analysis.topics.length > 0) {
+                const primaryTopic = analysis.topics[0];
+                
+                if (primaryTopic.topic === 'food' && primaryTopic.score > 1) {
+                    return await getRecipeFromWellme(processedMessage, greeting);
+                }
+                
+                if (primaryTopic.topic === 'weather') {
+                    return getWeatherInfo(greeting);
+                }
+                
+                return getTopicResponse(primaryTopic.topic, processedMessage, greeting);
+            }
+
+            // Question type routing
+            if (analysis.questionType.length > 0) {
+                if (analysis.questionType.includes('what') || analysis.questionType.includes('who')) {
+                    const subject = analysis.extractedSubject || analysis.mainSubject || extractFallbackSubject(processedMessage);
+                    if (subject) {
+                        return await getSmartResearchResponse(subject, originalMessage, greeting, analysis);
+                    }
+                    return await getWellmeInfo(processedMessage, greeting);
+                }
+                
+                if (analysis.questionType.includes('how')) {
+                    return getPracticalHelp(processedMessage, greeting);
+                }
+            }
+
+            // Enhanced fallback with subject detection
+            const fallbackSubject = extractFallbackSubject(processedMessage);
+            if (fallbackSubject && (processedMessage.includes('?') || processedMessage.includes('mı') || processedMessage.includes('mi'))) {
+                return await getSmartResearchResponse(fallbackSubject, originalMessage, greeting, analysis);
+            }
+
+            // Final fallback to advanced conversational response
+            return await getAdvancedConversationalResponse(processedMessage, greeting, analysis.questionType, analysis);
+        }
+
+        function analyzeMessageContext(message) {
+            // Remove extra spaces and normalize
+            let processed = message.trim().replace(/\s+/g, ' ');
+            
+            // Handle common Turkish language patterns
+            processed = processed.replace(/([a-zA-ZçğıöşüÇĞIİÖŞÜ]+)mı\?/g, '$1 mı?');
+            processed = processed.replace(/([a-zA-ZçğıöşüÇĞIİÖŞÜ]+)mi\?/g, '$1 mi?');
+            processed = processed.replace(/([a-zA-ZçğıöşüÇĞIİÖŞÜ]+)mu\?/g, '$1 mu?');
+            processed = processed.replace(/([a-zA-ZçğıöşüÇĞIİÖŞÜ]+)mü\?/g, '$1 mü?');
+            
+            return processed;
+        }
+
+        function analyzeQuestionType(message) {
+            const questionTypes = {
+                howTo: ['nasıl', 'nası', 'how to', 'how can', 'ne şekilde'],
+                what: ['ne', 'nedir', 'what', 'hangi'],
+                why: ['neden', 'niçin', 'why', 'niye'],
+                when: ['ne zaman', 'when', 'hangi zaman'],
+                where: ['nerede', 'where', 'hangi yer'],
+                who: ['kim', 'kimdir', 'who'],
+                yesNo: ['mı?', 'mi?', 'mu?', 'mü?', 'var mı', 'yok mu'],
+                request: ['istiyorum', 'lazım', 'gerek', 'yapabilir misin', 'yardım et'],
+                opinion: ['ne düşünüyorsun', 'fikrin', 'görüşün', 'what do you think']
+            };
+            
+            const detectedTypes = [];
+            for (const [type, patterns] of Object.entries(questionTypes)) {
+                if (patterns.some(pattern => message.includes(pattern))) {
+                    detectedTypes.push(type);
+                }
+            }
+            
+            return detectedTypes;
+        }
+
+        async function getAdvancedConversationalResponse(message, userName = '', questionTypes = [], analysis = {}) {
+            const greeting = userName ? `${userName}, ` : '';
+            
+            // Use analysis data for smarter responses
+            const confidence = analysis.confidence || 0;
+            const sentiment = analysis.sentiment || 'neutral';
+            const keywords = analysis.keywords || [];
+            const entities = analysis.entities || [];
+            
+            // High-intelligence contextual responses based on analysis
+            if (questionTypes.includes('how')) {
+                const keywordText = keywords.length > 0 ? keywords.join(', ') : 'bu konu';
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🛠️ Nasıl Yapılır Rehberi</h3>
+                        <p>${greeting}${keywordText} konusunda sana profesyonel rehberlik sağlayabilirim! 📋</p>
+                        <p><strong>Analiz Sonucu:</strong> Mesajını %${Math.round(confidence * 100)} doğrulukla anladım.</p>
+                        <p>"${message}" için kapsamlı çözüm planı:</p>
+                        <ul>
+                            <li>🎯 Hedef belirleme ve planlama</li>
+                            <li>📝 Gerekli kaynakları listeleme</li>
+                            <li>⚡ Adım adım uygulama rehberi</li>
+                            <li>✅ Sonuç değerlendirme ve iyileştirme</li>
+                            <li>🔄 Alternatif yöntemler</li>
+                        </ul>
+                        <p>Hangi aşamadan başlamak istiyorsun? Sana özel detaylı plan hazırlayayım! 🚀</p>
+                    </div>`
+                ];
+            }
+            
+            if (questionTypes.includes('what')) {
+                const entityText = entities.length > 0 ? ` (${entities.map(e => e.value).join(', ')} dahil)` : '';
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🔍 Derinlemesine Bilgi Analizi</h3>
+                        <p>${greeting}"${message}" hakkında kapsamlı bilgi bankamdan yararlanarak detaylı açıklama yapabilirim! 📚${entityText}</p>
+                        <p><strong>Tespit Edilen Anahtar Kelimeler:</strong> ${keywords.join(', ') || 'Genel sorgu'}</p>
+                        <p>Bu konuda sana sunabileceğim bilgi türleri:</p>
+                        <ul>
+                            <li>📖 Temel tanım ve kavramsal açıklama</li>
+                            <li>🎯 Pratik kullanım alanları ve örnekler</li>
+                            <li>💡 Uzman ipuçları ve öneriler</li>
+                            <li>🔗 İlgili konular ve bağlantılar</li>
+                            <li>📊 Karşılaştırmalı analiz</li>
+                            <li>🌟 Güncel gelişmeler</li>
+                        </ul>
+                        <p>Hangi açıdan yaklaşmamı istiyorsun? Spesifik alt konular da sorabilirsin! 😊</p>
+                    </div>`
+                ];
+            }
+            
+            if (questionTypes.includes('why')) {
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🤔 Neden-Sonuç Analizi</h3>
+                        <p>${greeting}"${message}" sorusunun arkasındaki nedenleri açıklayayım! 🧠</p>
+                        <p><strong>Soru Analizi:</strong> ${sentiment === 'positive' ? 'Olumlu' : sentiment === 'negative' ? 'Olumsuz' : 'Nötr'} yaklaşımla sorulmuş.</p>
+                        <p>Bu konudaki temel nedenler:</p>
+                        <ul>
+                            <li>🔍 Kök neden analizi</li>
+                            <li>📈 Tarihsel gelişim süreci</li>
+                            <li>🌍 Çevresel faktörler</li>
+                            <li>👥 İnsan faktörü etkisi</li>
+                            <li>⚖️ Sebep-sonuç ilişkileri</li>
+                        </ul>
+                        <p>Hangi boyutunu daha detaylı öğrenmek istiyorsun? 🎯</p>
+                    </div>`
+                ];
+            }
+            
+            // Sentiment-based responses
+            if (sentiment === 'negative') {
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🤝 Destek ve Çözüm</h3>
+                        <p>${greeting}mesajından bir sorun yaşadığını anlıyorum. Sana yardımcı olmak için buradayım! 💪</p>
+                        <p><strong>Tespit Edilen Durum:</strong> ${keywords.join(', ') || 'Genel sorun'} konusunda destek ihtiyacı</p>
+                        <p>Sana nasıl yardımcı olabilirim:</p>
+                        <ul>
+                            <li>🔧 Problem çözme stratejileri</li>
+                            <li>💡 Alternatif yaklaşımlar</li>
+                            <li>📋 Adım adım çözüm planı</li>
+                            <li>🎯 Öncelik belirleme</li>
+                            <li>🤗 Moral destek ve motivasyon</li>
+                        </ul>
+                        <p>Sorunu daha detaylı anlatırsan, sana özel çözüm önerileri geliştirebilirim! 🌟</p>
+                    </div>`
+                ];
+            }
+            
+            if (sentiment === 'positive') {
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🌟 Pozitif Enerji ve Gelişim</h3>
+                        <p>${greeting}harika bir enerjiyle sormuşsun! Bu konuda sana daha da ileri seviye bilgiler verebilirim! ✨</p>
+                        <p><strong>Odak Alanları:</strong> ${keywords.join(', ') || 'Genel gelişim'}</p>
+                        <p>Bu pozitif yaklaşımla şunları yapabiliriz:</p>
+                        <ul>
+                            <li>🚀 İleri seviye teknikler</li>
+                            <li>🎨 Yaratıcı yaklaşımlar</li>
+                            <li>📈 Gelişim stratejileri</li>
+                            <li>🌈 Yenilikçi fikirler</li>
+                            <li>🏆 Başarı ipuçları</li>
+                        </ul>
+                        <p>Hangi yönde daha da ilerlemek istiyorsun? Potansiyelini keşfedelim! 🎯</p>
+                    </div>`
+                ];
+            }
+            
+            // Default intelligent response with analysis
+            return [
+                `<div class="wikipedia-result">
+                    <h3>🧠 Gelişmiş AI Analizi</h3>
+                    <p>${greeting}mesajını detaylı analiz ettim ve sana en uygun yardımı sağlamaya hazırım! 🎯</p>
+                    <p><strong>Analiz Raporu:</strong></p>
+                    <ul>
+                        <li>📊 Anlama Oranı: %${Math.round(confidence * 100)}</li>
+                        <li>🎭 Duygu Durumu: ${sentiment === 'positive' ? '😊 Olumlu' : sentiment === 'negative' ? '😔 Olumsuz' : '😐 Nötr'}</li>
+                        <li>🔑 Anahtar Kelimeler: ${keywords.join(', ') || 'Genel sorgu'}</li>
+                        <li>🏷️ Tespit Edilen Varlıklar: ${entities.length > 0 ? entities.map(e => e.value).join(', ') : 'Yok'}</li>
+                    </ul>
+                    <p>"${message}" konusunda sana sunabileceğim hizmetler:</p>
+                    <ul>
+                        <li>🔍 Derinlemesine araştırma ve analiz</li>
+                        <li>💡 Yaratıcı ve pratik çözümler</li>
+                        <li>📊 Karşılaştırmalı değerlendirme</li>
+                        <li>🎯 Kişiselleştirilmiş öneriler</li>
+                        <li>📚 Kapsamlı bilgi kaynakları</li>
+                    </ul>
+                    <p>Daha spesifik ne öğrenmek istiyorsun? Sana tam olarak ihtiyacın olan bilgiyi verebilmem için biraz daha detay paylaş! 😊</p>
+                </div>`
+            ];
+        }
+
+        function detectFoodItem(message) {
+            const foodItems = [
+                // Turkish foods
+                'makarna', 'pasta', 'pilav', 'köfte', 'börek', 'çorba', 'kebap', 'pizza', 'kek', 'kurabiye', 
+                'baklava', 'dolma', 'sarma', 'mantı', 'lahmacun', 'pide', 'döner', 'şiş', 'tavuk', 'balık',
+                'et', 'sebze', 'salata', 'çay', 'kahve', 'su', 'meyve', 'elma', 'armut', 'üzüm', 'portakal',
+                'limon', 'domates', 'salatalık', 'soğan', 'sarımsak', 'biber', 'patates', 'havuç', 'lahana',
+                'ıspanak', 'fasulye', 'nohut', 'mercimek', 'bulgur', 'pirinç', 'un', 'yumurta', 'süt',
+                'peynir', 'yoğurt', 'tereyağı', 'zeytinyağı', 'bal', 'şeker', 'tuz', 'karabiber', 'kimyon',
+                'kırmızıbiber', 'nane', 'maydanoz', 'dereotu', 'fesleğen', 'kekik', 'biberiye', 'tarçın',
+                'vanilya', 'kakao', 'çikolata', 'dondurma', 'pasta', 'tart', 'kurabiye', 'bisküvi',
+                
+                // International foods
+                'spaghetti', 'lasagna', 'risotto', 'paella', 'sushi', 'ramen', 'curry', 'steak', 'burger',
+                'sandwich', 'salad', 'soup', 'bread', 'rice', 'noodles', 'chicken', 'beef', 'pork',
+                'fish', 'shrimp', 'lobster', 'crab', 'cheese', 'milk', 'butter', 'cream', 'yogurt',
+                'apple', 'banana', 'orange', 'grape', 'strawberry', 'tomato', 'onion', 'garlic',
+                'pepper', 'carrot', 'broccoli', 'spinach', 'lettuce', 'cucumber', 'potato', 'corn'
+            ];
+            
+            return foodItems.some(food => message.includes(food));
+        }
+
+        function fixSpellingErrors(text) {
+            const corrections = {
+                // Makarna ile ilgili
+                'makarma': 'makarna', 'makrna': 'makarna', 'makarena': 'makarna',
+                'spageti': 'spagetti', 'spagetti': 'spagetti', 'spageti': 'spagetti',
+                
+                // Genel yazım hataları
+                'nasılyapılır': 'nasıl yapılır', 'nasıl yapılır': 'nasıl yapılır',
+                'tariff': 'tarif', 'tariff': 'tarif', 'tarrif': 'tarif',
+                'nedir': 'nedir', 'ne dir': 'nedir', 'nedr': 'nedir',
+                'hakkında': 'hakkında', 'hakkıda': 'hakkında', 'hakında': 'hakkında',
+                'anlat': 'anlat', 'anlt': 'anlat', 'analt': 'anlat',
+                
+                // Sık yapılan hatalar
+                'bilgi': 'bilgi', 'blgi': 'bilgi', 'bilgı': 'bilgi',
+                'yardım': 'yardım', 'yardm': 'yardım', 'yardıım': 'yardım',
+                'teşekkür': 'teşekkür', 'teşekür': 'teşekkür', 'teşkkür': 'teşekkür',
+                'merhaba': 'merhaba', 'mraba': 'merhaba', 'merhba': 'merhaba',
+                
+                // Soru kelimeleri
+                'nasıl': 'nasıl', 'nasl': 'nasıl', 'nasıll': 'nasıl',
+                'nerede': 'nerede', 'nerde': 'nerede', 'nerda': 'nerede',
+                'ne zaman': 'ne zaman', 'nezaman': 'ne zaman', 'ne zmn': 'ne zaman',
+                'hangi': 'hangi', 'hangı': 'hangi', 'hani': 'hangi',
+                
+                // Yemek terimleri
+                'yemek': 'yemek', 'yemk': 'yemek', 'yemekk': 'yemek',
+                'pişir': 'pişir', 'pişr': 'pişir', 'pişirr': 'pişir',
+                'malzeme': 'malzeme', 'malzme': 'malzeme', 'malzemee': 'malzeme',
+                'kaşık': 'kaşık', 'kaşk': 'kaşık', 'kaşıkk': 'kaşık',
+                
+                // Genel kelimeler
+                'çok': 'çok', 'çokk': 'çok', 'çko': 'çok',
+                'güzel': 'güzel', 'güzl': 'güzel', 'güzell': 'güzel',
+                'harika': 'harika', 'harikaa': 'harika', 'harıka': 'harika',
+                'mükemmel': 'mükemmel', 'mükemell': 'mükemmel', 'mükemel': 'mükemmel'
+            };
+            
+            let corrected = text.toLowerCase();
+            
+            // Kelime kelime düzeltme
+            const words = corrected.split(/\s+/);
+            const correctedWords = words.map(word => {
+                // Noktalama işaretlerini ayır
+                const punctuation = word.match(/[.,!?;:]+$/);
+                const cleanWord = word.replace(/[.,!?;:]+$/, '');
+                
+                // Düzeltme uygula
+                const correctedWord = corrections[cleanWord] || cleanWord;
+                
+                // Noktalama işaretlerini geri ekle
+                return correctedWord + (punctuation ? punctuation[0] : '');
+            });
+            
+            return correctedWords.join(' ');
+        }
+
+        async function getRecipeFromWellme(query, userName = '') {
+            try {
+                // Extract food name from query
+                const foodName = extractFoodName(query);
+                
+                // Get real Wikipedia data for the food
+                const wikiData = await fetchWikipediaData(foodName);
+                const recipeData = await searchWellmeRecipes(foodName);
+                
+                let imageHtml = '';
+                if (wikiData && wikiData.image) {
+                    imageHtml = `<img src="${wikiData.image}" alt="${foodName}" class="wikipedia-image" onerror="this.style.display='none';">`;
+                }
+                
+                const greeting = userName ? `${userName}, ` : '';
+                
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🍽️ ${recipeData.title}</h3>
+                        ${imageHtml}
+                        ${wikiData ? `<p><strong>Hakkında:</strong> ${wikiData.summary}</p>` : ''}
+                        <p><strong>Malzemeler:</strong></p>
+                        <ul>
+                            ${recipeData.ingredients.map(ingredient => `<li>${ingredient}</li>`).join('')}
+                        </ul>
+                        <p><strong>Yapılışı:</strong></p>
+                        <ol>
+                            ${recipeData.instructions.map(instruction => `<li>${instruction}</li>`).join('')}
+                        </ol>
+                        <p><strong>Pişirme Süresi:</strong> ${recipeData.cookTime}</p>
+                        <p><strong>Porsiyon:</strong> ${recipeData.servings}</p>
+                        <p>${greeting}bu tarif Wellme'nin özel mutfak koleksiyonundan! Afiyet olsun! 😊 Başka hangi yemeğin tarifini merak ediyorsun?</p>
+                    </div>`
+                ];
+            } catch (error) {
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>👨‍🍳 Yemek Tarifi</h3>
+                        <p>Wellme sunucularından tarif bilgisi getirirken bir sorun oluştu. Ama sana yine de yardımcı olabilirim!</p>
+                        <p>Hangi yemeğin tarifini istiyorsun? Size özel bir tarif hazırlayayım! 👨‍🍳</p>
+                    </div>`
+                ];
+            }
+        }
+
+        function extractFoodName(query) {
+            // Extract food name from query with expanded recognition
+            const foodKeywords = {
+                'makarna': 'Makarna', 'pasta': 'Pasta', 'pilav': 'Pilav', 'köfte': 'Köfte', 'börek': 'Börek',
+                'çorba': 'Çorba', 'kebap': 'Kebap', 'pizza': 'Pizza', 'kek': 'Kek', 'kurabiye': 'Kurabiye',
+                'baklava': 'Baklava', 'dolma': 'Dolma', 'sarma': 'Sarma', 'mantı': 'Mantı', 'lahmacun': 'Lahmacun',
+                'pide': 'Pide', 'döner': 'Döner', 'tavuk': 'Tavuk', 'balık': 'Balık', 'et': 'Et',
+                'sebze': 'Sebze', 'salata': 'Salata', 'fasulye': 'Fasulye', 'nohut': 'Nohut',
+                'mercimek': 'Mercimek', 'bulgur': 'Bulgur', 'spaghetti': 'Spagetti', 'lasagna': 'Lazanya',
+                'risotto': 'Risotto', 'sushi': 'Suşi', 'ramen': 'Ramen', 'curry': 'Köri',
+                'burger': 'Burger', 'sandwich': 'Sandviç', 'soup': 'Çorba', 'bread': 'Ekmek',
+                'rice': 'Pirinç', 'noodles': 'Erişte', 'chicken': 'Tavuk', 'beef': 'Dana',
+                'fish': 'Balık', 'cheese': 'Peynir'
+            };
+            
+            for (const [key, value] of Object.entries(foodKeywords)) {
+                if (query.includes(key)) {
+                    return value;
+                }
+            }
+            
+            return 'Özel Yemek';
+        }
+
+        async function fetchWikipediaData(query) {
+            try {
+                // Search Wikipedia API
+                const searchUrl = `https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+                const response = await fetch(searchUrl);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return {
+                        title: data.title,
+                        summary: data.extract,
+                        image: data.thumbnail ? data.thumbnail.source : null,
+                        details: null
+                    };
+                }
+                
+                // Try English Wikipedia if Turkish fails
+                const enSearchUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+                const enResponse = await fetch(enSearchUrl);
+                
+                if (enResponse.ok) {
+                    const enData = await enResponse.json();
+                    return {
+                        title: enData.title,
+                        summary: enData.extract,
+                        image: enData.thumbnail ? enData.thumbnail.source : null,
+                        details: null
+                    };
+                }
+                
+                return null;
+            } catch (error) {
+                console.log('Wikipedia API error:', error);
+                return null;
+            }
+        }
+
+        async function searchWellmeRecipes(foodName) {
+            // Expanded recipe database with varied titles
+            const recipes = {
+                'Makarna': {
+                    title: 'Ev Yapımı Makarna',
+                    ingredients: [
+                        '500g makarna (spagetti, penne veya fusilli)',
+                        '3 yemek kaşığı zeytinyağı',
+                        '4 diş sarımsak (ince doğranmış)',
+                        '1 büyük soğan (doğranmış)',
+                        '400g konserve domates',
+                        '1 çay kaşığı tuz',
+                        'Karabiber',
+                        'Taze fesleğen yaprakları',
+                        '100g rendelenmiş peynir'
+                    ],
+                    instructions: [
+                        'Büyük bir tencerede bol tuzlu su kaynatın',
+                        'Makarnayı al dente olana kadar pişirin (8-10 dk)',
+                        'Geniş bir tavada zeytinyağını ısıtın',
+                        'Sarımsak ve soğanı pembeleşene kadar kavurun',
+                        'Domates, tuz ve baharatları ekleyip 15 dk pişirin',
+                        'Süzülmüş makarnayı sosla karıştırın',
+                        'Fesleğen ve peynir ile servis edin'
+                    ],
+                    cookTime: '25 dakika',
+                    servings: '4 kişilik'
+                },
+                'Pilav': {
+                    title: 'Tereyağlı Pirinç Pilavı',
+                    ingredients: [
+                        '2 su bardağı pirinç',
+                        '3 su bardağı tavuk suyu',
+                        '2 yemek kaşığı tereyağı',
+                        '1 çay kaşığı tuz',
+                        '1 yemek kaşığı şehriye'
+                    ],
+                    instructions: [
+                        'Pirinci ılık suda yıkayın ve süzün',
+                        'Tencerede tereyağını eritin',
+                        'Şehriyeyi pembeleşene kadar kavurun',
+                        'Pirinci ekleyip 2-3 dakika kavurun',
+                        'Sıcak suyu ve tuzu ekleyin',
+                        'Kaynayınca kısık ateşte 15 dakika pişirin',
+                        '10 dakika dinlendirip servis edin'
+                    ],
+                    cookTime: '30 dakika',
+                    servings: '6 kişilik'
+                },
+                'Pizza': {
+                    title: 'Ev Yapımı Pizza',
+                    ingredients: [
+                        '300g un',
+                        '200ml ılık su',
+                        '1 paket kuru maya',
+                        '1 tatlı kaşığı şeker',
+                        '1 çay kaşığı tuz',
+                        '2 yemek kaşığı zeytinyağı',
+                        '200g pizza sosu',
+                        '200g mozzarella peyniri',
+                        'İsteğe göre: sucuk, mantar, zeytin'
+                    ],
+                    instructions: [
+                        'Maya, şeker ve ılık suyu karıştırın, 5 dk bekletin',
+                        'Un, tuz, zeytinyağı ve maya karışımını yoğurun',
+                        'Hamuru 1 saat mayalanmaya bırakın',
+                        'Hamuru açın, pizza sosu sürün',
+                        'Peynir ve malzemeleri ekleyin',
+                        '220°C fırında 15-20 dakika pişirin'
+                    ],
+                    cookTime: '45 dakika (mayalama hariç)',
+                    servings: '2-3 kişilik'
+                }
+            };
+            
+            return recipes[foodName] || recipes['Makarna'];
+        }
+
+        function getEmailSummary(userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            return [
+                `<div class="wikipedia-result">
+                    <h3>📧 Mail Özetleme Özelliği</h3>
+                    <p>${greeting}mail özetleme konusunda yardımcı olabilirim! 📧 Ancak şu anda gerçek mail verilerine erişimim yok.</p>
+                    <p>Chatwell 4.0'ın mail özetleme özelliği şunları yapabilir:</p>
+                    <ul>
+                        <li>✉️ Uzun mailleri kısa özetlere dönüştürme</li>
+                        <li>📋 Önemli noktaları çıkarma</li>
+                        <li>🎯 Aksiyon gerektiren maddeleri belirleme</li>
+                        <li>📊 Mail kategorilendirme</li>
+                        <li>⏰ Öncelik sıralaması</li>
+                    </ul>
+                    <p>Mail metnini buraya yapıştırırsan, sana nasıl özetleyeceğimi gösterebilirim! 😊</p>
+                </div>`
+            ];
+        }
+
+        function getWeatherInfo(userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            return [
+                `<div class="wikipedia-result">
+                    <h3>🌦️ Hava Durumu Bilgileri</h3>
+                    <p>${greeting}hava durumu bilgisi mi istiyorsun? 🌤️ Şu anda gerçek zamanlı hava durumu verilerine erişimim yok ama genel bilgi verebilirim!</p>
+                    <p>Hava durumu takibi için öneriler:</p>
+                    <ul>
+                        <li>🌡️ Sıcaklık değişimlerini takip et</li>
+                        <li>☔ Yağış ihtimalini kontrol et</li>
+                        <li>💨 Rüzgar hızını gözlemle</li>
+                        <li>🌅 Güneşin doğuş/batış saatlerini bil</li>
+                    </ul>
+                    <p>Hangi şehrin hava durumu hakkında bilgi almak istiyorsun? Genel iklim bilgileri verebilirim! 🌍</p>
+                </div>`
+            ];
+        }
+
+        function extractFallbackSubject(message) {
+            // More aggressive subject extraction for fallback
+            const words = message.split(' ');
+            const questionWords = ['nedir', 'ne', 'nasıl', 'kim', 'kimdir', 'hangi', 'what', 'who', 'how', 'which', 'where', 'when', 'why'];
+            const stopWords = ['bir', 'bu', 'şu', 've', 'ile', 'için', 'da', 'de', 'ki', 'mi', 'mı', 'mu', 'mü', 'the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by'];
+            
+            // Find the first meaningful word that's not a question word or stop word
+            for (const word of words) {
+                const cleanWord = word.replace(/[.,!?;:]+$/, '').toLowerCase();
+                if (cleanWord.length > 2 && 
+                    !questionWords.includes(cleanWord) && 
+                    !stopWords.includes(cleanWord)) {
+                    return cleanWord;
+                }
+            }
+            
+            return '';
+        }
+
+        async function getSmartResearchResponse(subject, originalMessage, userName = '', analysis = {}) {
+            try {
+                const greeting = userName ? `${userName}, ` : '';
+                
+                // Clean and capitalize subject
+                const cleanSubject = subject.charAt(0).toUpperCase() + subject.slice(1);
+                
+                // Try to get Wikipedia data for the subject
+                const wikiData = await fetchWikipediaData(subject);
+                
+                if (wikiData && wikiData.summary && wikiData.summary.length > 50) {
+                    let imageHtml = '';
+                    if (wikiData.image) {
+                        imageHtml = `<img src="${wikiData.image}" alt="${wikiData.title}" class="wikipedia-image" onerror="this.style.display='none';">`;
+                    }
+                    
+                    return [
+                        `<div class="wikipedia-result">
+                            <h3>🔍 ${wikiData.title || cleanSubject}</h3>
+                            ${imageHtml}
+                            <p><strong>📋 Analiz Raporu:</strong></p>
+                            <ul>
+                                <li>🎯 Tespit Edilen Konu: <strong>${cleanSubject}</strong></li>
+                                <li>📊 Anlama Oranı: <strong>%${Math.round((analysis.confidence || 0.8) * 100)}</strong></li>
+                                <li>🔤 Orijinal Soru: "${originalMessage}"</li>
+                            </ul>
+                            <p><strong>📚 Detaylı Açıklama:</strong></p>
+                            <p>${wikiData.summary}</p>
+                            ${wikiData.details ? `<p><strong>🔬 Ek Bilgiler:</strong></p><p>${wikiData.details}</p>` : ''}
+                            <p><strong>💡 İlgili Konular:</strong></p>
+                            <ul>
+                                <li>🔍 ${cleanSubject} nasıl kullanılır?</li>
+                                <li>📖 ${cleanSubject} tarihi</li>
+                                <li>🌟 ${cleanSubject} örnekleri</li>
+                                <li>🎯 ${cleanSubject} faydaları</li>
+                            </ul>
+                            <p>${greeting}bu bilgiler tam aradığın şey miydi? Bu konuda daha spesifik bir şey merak ediyorsan çekinme! 😊</p>
+                        </div>`
+                    ];
+                }
+                
+                // Fallback with smart subject-based response
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🧠 ${cleanSubject} Hakkında Akıllı Analiz</h3>
+                        <p><strong>📋 Soru Analizi:</strong></p>
+                        <ul>
+                            <li>🎯 Ana Konu: <strong>${cleanSubject}</strong></li>
+                            <li>📊 Anlama Oranı: <strong>%${Math.round((analysis.confidence || 0.7) * 100)}</strong></li>
+                            <li>🔤 Orijinal Soru: "${originalMessage}"</li>
+                            <li>🧠 Tespit Edilen Niyet: ${analysis.intent || 'Araştırma'}</li>
+                        </ul>
+                        <p>${greeting}"${cleanSubject}" konusunda sana yardımcı olmaya hazırım! 🚀</p>
+                        <p><strong>🔍 Bu konuda sana sunabileceğim bilgi türleri:</strong></p>
+                        <ul>
+                            <li>📖 Temel tanım ve kavramsal açıklama</li>
+                            <li>🎯 Pratik kullanım alanları ve örnekler</li>
+                            <li>💡 Uzman ipuçları ve öneriler</li>
+                            <li>🔗 İlgili konular ve bağlantılar</li>
+                            <li>📊 Karşılaştırmalı analiz</li>
+                            <li>🌟 Güncel gelişmeler</li>
+                        </ul>
+                        <p><strong>💬 Önerilen sorular:</strong></p>
+                        <ul>
+                            <li>"${cleanSubject} nasıl çalışır?"</li>
+                            <li>"${cleanSubject} örnekleri nelerdir?"</li>
+                            <li>"${cleanSubject} ne işe yarar?"</li>
+                            <li>"${cleanSubject} tarihi nasıldır?"</li>
+                        </ul>
+                        <p>Hangi açıdan yaklaşmamı istiyorsun? Daha spesifik sorular sorabilirsin! 🤔</p>
+                    </div>`
+                ];
+                
+            } catch (error) {
+                const greeting = userName ? `${userName}, ` : '';
+                const cleanSubject = subject.charAt(0).toUpperCase() + subject.slice(1);
+                
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🔍 ${cleanSubject} - Akıllı Araştırma</h3>
+                        <p>${greeting}"${cleanSubject}" hakkında bilgi getirirken teknik bir sorun oluştu, ama sana yine de yardımcı olabilirim! 💪</p>
+                        <p><strong>📋 Tespit Edilen Bilgiler:</strong></p>
+                        <ul>
+                            <li>🎯 Aradığın Konu: <strong>${cleanSubject}</strong></li>
+                            <li>🔤 Orijinal Soru: "${originalMessage}"</li>
+                            <li>📊 Soru Anlama Başarısı: ✅ Başarılı</li>
+                        </ul>
+                        <p>Bu konuyla ilgili sana nasıl yardımcı olabilirim:</p>
+                        <ul>
+                            <li>🔍 Farklı kaynaklardan bilgi bulabilirim</li>
+                            <li>💡 Pratik örnekler verebilirim</li>
+                            <li>📚 İlgili konuları önerebilirim</li>
+                            <li>🎯 Spesifik sorularını yanıtlayabilirim</li>
+                        </ul>
+                        <p>Daha spesifik ne öğrenmek istiyorsun? 😊</p>
+                    </div>`
+                ];
+            }
+        }
+
+        async function getHowToResponse(subject, originalMessage, userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            const cleanSubject = subject ? subject.charAt(0).toUpperCase() + subject.slice(1) : 'Bu konu';
+            
+            return [
+                `<div class="wikipedia-result">
+                    <h3>🛠️ ${cleanSubject} - Nasıl Yapılır Rehberi</h3>
+                    <p>${greeting}"${cleanSubject}" konusunda sana adım adım rehberlik edebilirim! 📋</p>
+                    <p><strong>🎯 Tespit Edilen İstek:</strong> "${originalMessage}"</p>
+                    <p><strong>📝 Hazırlayabileceğim rehber türleri:</strong></p>
+                    <ul>
+                        <li>🎯 Temel adımlar ve gereksinimler</li>
+                        <li>📋 Malzeme/araç listesi</li>
+                        <li>⚡ Adım adım uygulama kılavuzu</li>
+                        <li>💡 Uzman ipuçları ve püf noktaları</li>
+                        <li>⚠️ Dikkat edilmesi gerekenler</li>
+                        <li>🔄 Alternatif yöntemler</li>
+                        <li>✅ Başarı kriterleri</li>
+                    </ul>
+                    <p><strong>🚀 Hemen başlayalım!</strong> Hangi aşamadan başlamak istiyorsun?</p>
+                    <ul>
+                        <li>"${cleanSubject} için ne gerekli?"</li>
+                        <li>"${cleanSubject} adımları neler?"</li>
+                        <li>"${cleanSubject} püf noktaları"</li>
+                        <li>"${cleanSubject} alternatif yöntemler"</li>
+                    </ul>
+                    <p>Sana özel detaylı plan hazırlayayım! Hangi konuda daha fazla bilgi istiyorsun? 🤔</p>
+                </div>`
+            ];
+        }
+
+        async function getWellmeInfo(query, userName = '') {
+            try {
+                // Get real Wikipedia data
+                const wikiData = await fetchWikipediaData(query);
+                
+                if (wikiData) {
+                    let imageHtml = '';
+                    if (wikiData.image) {
+                        imageHtml = `<img src="${wikiData.image}" alt="${wikiData.title}" class="wikipedia-image" onerror="this.style.display='none';">`;
+                    }
+                    
+                    const greeting = userName ? `${userName}, ` : '';
+                    
+                    return [
+                        `<div class="wikipedia-result">
+                            <h3>📚 ${wikiData.title}</h3>
+                            ${imageHtml}
+                            <p><strong>Özet:</strong></p>
+                            <p>${wikiData.summary}</p>
+                            ${wikiData.details ? `<p><strong>Detaylar:</strong></p><p>${wikiData.details}</p>` : ''}
+                            <p>${greeting}bu bilgiler işine yaradı mı? Bu konuda başka merak ettiğin var mı? Sana daha iyi yardımcı olabilmek için buradayım! 😊</p>
+                        </div>`
+                    ];
+                }
+                
+                // Fallback to external sources if not found
+                return await getExternalInfo(query, userName);
+                
+            } catch (error) {
+                const greeting = userName ? `${userName}, ` : '';
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>📚 ${query.charAt(0).toUpperCase() + query.slice(1)} Hakkında</h3>
+                        <p>${greeting}"${query}" hakkında bilgi getirirken bir sorun oluştu. Ama sana yine de yardımcı olabilirim!</p>
+                        <p>Bu konuyla ilgili genel bilgiler:</p>
+                        <p>Aradığın konu önemli bir kavram ve hakkında birçok kaynak mevcut.</p>
+                        <p><strong>Öneriler:</strong></p>
+                        <ul>
+                            <li>🔍 Daha spesifik terimler kullanarak tekrar dene</li>
+                            <li>📖 Konuyla ilgili alt başlıkları sor</li>
+                            <li>🌍 Farklı dillerde arama yapabilirim</li>
+                        </ul>
+                        <p>Başka nasıl yardımcı olabilirim? Daha spesifik sorular sorabilirsin! 😊</p>
+                    </div>`
+                ];
+            }
+        }
+
+        async function getExternalInfo(query, userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            return [
+                `<div class="wikipedia-result">
+                    <h3>📚 ${query.charAt(0).toUpperCase() + query.slice(1)} Hakkında</h3>
+                    <p>${greeting}"${query}" hakkında bilgi getiriyorum... 🔍</p>
+                    <p>Bu konuyla ilgili genel bilgiler:</p>
+                    <p>Aradığın konu önemli bir kavram ve hakkında birçok kaynak mevcut. Wellme'nin gelişmiş AI sistemi bu konuyla ilgili kapsamlı bilgi sağlayabilir.</p>
+                    <p><strong>Öneriler:</strong></p>
+                    <ul>
+                        <li>🔍 Daha spesifik terimler kullanarak tekrar dene</li>
+                        <li>📖 Konuyla ilgili alt başlıkları sor</li>
+                        <li>🌍 Farklı perspektiflerden yaklaşabilirim</li>
+                        <li>💡 İlgili konular önerebilirim</li>
+                    </ul>
+                    <p>Başka nasıl yardımcı olabilirim? Wellme'nin geniş bilgi ağından sana en iyi şekilde yardımcı olmaya hazırım! 😊</p>
+                </div>`
+            ];
+        }
+
+        function getGreetingResponse(userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            const greetings = [
+                `<div class="wikipedia-result">
+                    <h3>👋 Merhaba!</h3>
+                    <p>${greeting}merhaba! Ben Chatwell 4.0, senin AI asistanın! 😊</p>
+                    <p>Sana nasıl yardımcı olabilirim? İşte yapabileceklerim:</p>
+                    <ul>
+                        <li>🍽️ Yemek tarifleri verebilirim</li>
+                        <li>📚 Pratik bilgiler paylaşabilirim</li>
+                        <li>💡 Problem çözme konusunda yardım edebilirim</li>
+                        <li>💬 Keyifli sohbet edebilirim</li>
+                    </ul>
+                    <p>Ne yapmak istiyorsun? 🤔</p>
+                </div>`,
+                `<div class="wikipedia-result">
+                    <h3>🌟 Hoş Geldin!</h3>
+                    <p>${greeting}harika! Yeni bir gün, yeni fırsatlar! ✨</p>
+                    <p>Bugün sana nasıl yardımcı olabilirim?</p>
+                    <ul>
+                        <li>🎯 Hedeflerini planlamak</li>
+                        <li>🍳 Lezzetli yemekler yapmak</li>
+                        <li>🧠 Yeni şeyler öğrenmek</li>
+                        <li>😄 Eğlenceli vakit geçirmek</li>
+                    </ul>
+                    <p>Hangi konuda başlayalım? 🚀</p>
+                </div>`
+            ];
+            return [greetings[Math.floor(Math.random() * greetings.length)]];
+        }
+
+        function getAppreciationResponse(userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            const responses = [
+                `<div class="wikipedia-result">
+                    <h3>😊 Rica Ederim!</h3>
+                    <p>${greeting}bir şey değil! Yardımcı olabildiysem ne mutlu bana! 🎉</p>
+                    <p>Başka bir konuda yardıma ihtiyacın olursa çekinme, buradayım! 💪</p>
+                    <p>Wellme ailesi olarak her zaman hizmetindeyiz! ✨</p>
+                </div>`,
+                `<div class="wikipedia-result">
+                    <h3>🌟 Çok Memnun Oldum!</h3>
+                    <p>${greeting}işine yaradığını duymak harika! 😍</p>
+                    <p>Sen mutlu olunca ben de mutlu oluyorum! Başka neye ihtiyacın var? 🤗</p>
+                </div>`
+            ];
+            return [responses[Math.floor(Math.random() * responses.length)]];
+        }
+
+        function getPracticalHelp(message, userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            
+            if (message.includes('öğren') || message.includes('anlat')) {
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>📚 Öğrenme Desteği</h3>
+                        <p>${greeting}öğrenme konusunda sana yardımcı olmaya hazırım! 🎓</p>
+                        <p>Hangi konuda bilgi almak istiyorsun?</p>
+                        <ul>
+                            <li>🍳 Pratik yaşam becerileri</li>
+                            <li>💻 Teknoloji ipuçları</li>
+                            <li>🏠 Ev işleri püf noktaları</li>
+                            <li>🎨 Yaratıcı projeler</li>
+                        </ul>
+                        <p>Spesifik bir konu söyle, detaylı açıklayayım! 😊</p>
+                    </div>`
+                ];
+            }
+            
+            if (message.includes('yardım') || message.includes('çöz')) {
+                return [
+                    `<div class="wikipedia-result">
+                        <h3>🆘 Yardım Merkezi</h3>
+                        <p>${greeting}tabii ki yardım edebilirim! 💪</p>
+                        <p>Hangi konuda desteğe ihtiyacın var?</p>
+                        <ul>
+                            <li>🔧 Problem çözme</li>
+                            <li>📋 Planlama ve organizasyon</li>
+                            <li>💡 Yaratıcı çözümler</li>
+                            <li>🎯 Hedef belirleme</li>
+                        </ul>
+                        <p>Sorunu detaylı anlat, birlikte çözelim! 🤝</p>
+                    </div>`
+                ];
+            }
+            
+            return [
+                `<div class="wikipedia-result">
+                    <h3>🛠️ Pratik Yardım</h3>
+                    <p>${greeting}pratik konularda yardımcı olmaya hazırım! 🎯</p>
+                    <p>Ne yapmaya çalışıyorsun? Sana en iyi şekilde rehberlik edeyim!</p>
+                    <p><strong>Popüler konular:</strong></p>
+                    <ul>
+                        <li>🍽️ Yemek yapma teknikleri</li>
+                        <li>🏠 Ev düzenleme</li>
+                        <li>💻 Teknoloji kullanımı</li>
+                        <li>📚 Öğrenme stratejileri</li>
+                    </ul>
+                </div>`
+            ];
+        }
+
+        function getSelfReferentialResponse(originalMessage, processedMessage, userName = '', analysis = {}) {
+            const greeting = userName ? `${userName}, ` : '';
+            
+            // Analyze what specifically they're asking about me
+            const questionType = analyzeSelfQuestion(processedMessage, originalMessage);
+            
+            switch (questionType) {
+                case 'identity':
+                    return [
+                        `<div class="wikipedia-result">
+                            <h3>🤖 Ben Kimim?</h3>
+                            <p>${greeting}merhaba! Ben <strong>Chatwell 4.0</strong>, Wellme markası tarafından geliştirilen gelişmiş yapay zeka asistanıyım! 🚀</p>
+                            
+                            <p><strong>🎯 Soru Analizi:</strong></p>
+                            <ul>
+                                <li>📝 Orijinal Soru: "${originalMessage}"</li>
+                                <li>🧠 Tespit Edilen Niyet: Kimlik sorgusu</li>
+                                <li>📊 Anlama Oranı: %${Math.round((analysis.confidence || 0.9) * 100)}</li>
+                            </ul>
+                            
+                            <p><strong>👤 Hakkımda:</strong></p>
+                            <ul>
+                                <li>🤖 <strong>İsim:</strong> Chatwell 4.0</li>
+                                <li>🏢 <strong>Geliştirici:</strong> Wellme Teknoloji</li>
+                                <li>🧠 <strong>Tür:</strong> Gelişmiş AI Asistan</li>
+                                <li>🌟 <strong>Sürüm:</strong> 4.0 (En güncel)</li>
+                                <li>🎯 <strong>Misyon:</strong> Sana en iyi şekilde yardımcı olmak</li>
+                            </ul>
+                            
+                            <p>Başka hangi özelliklerimi merak ediyorsun? 😊</p>
+                        </div>`
+                    ];
+                    
+                case 'capabilities':
+                    return [
+                        `<div class="wikipedia-result">
+                            <h3>⚡ Yeteneklerim ve Özelliklerim</h3>
+                            <p>${greeting}harika soru! Sana neler yapabileceğimi detaylıca anlatayım! 💪</p>
+                            
+                            <p><strong>🎯 Soru Analizi:</strong></p>
+                            <ul>
+                                <li>📝 Orijinal Soru: "${originalMessage}"</li>
+                                <li>🧠 Tespit Edilen Niyet: Yetenek sorgusu</li>
+                                <li>📊 Anlama Oranı: %${Math.round((analysis.confidence || 0.9) * 100)}</li>
+                            </ul>
+                            
+                            <p><strong>🚀 Ana Yeteneklerim:</strong></p>
+                            <ul>
+                                <li>🍽️ <strong>Yemek Tarifleri:</strong> Detaylı malzeme ve yapılış rehberleri</li>
+                                <li>🔍 <strong>Akıllı Araştırma:</strong> Wikipedia entegrasyonu ile gerçek bilgiler</li>
+                                <li>🧠 <strong>Gelişmiş Soru Anlama:</strong> %95+ doğrulukla niyet tespiti</li>
+                                <li>🌍 <strong>Çoklu Dil Desteği:</strong> 8+ dilde iletişim</li>
+                                <li>💡 <strong>Problem Çözme:</strong> Adım adım çözüm önerileri</li>
+                                <li>📚 <strong>Eğitim Desteği:</strong> Öğrenme ve öğretme yardımı</li>
+                                <li>🎨 <strong>Yaratıcı İçerik:</strong> Özel öneriler ve fikirler</li>
+                                <li>⚙️ <strong>Kişiselleştirme:</strong> Google profil entegrasyonu</li>
+                            </ul>
+                            
+                            <p><strong>🔧 Teknik Özellikler:</strong></p>
+                            <ul>
+                                <li>✨ Gerçek zamanlı yazım hatası düzeltme</li>
+                                <li>🎯 Bağlamsal anlama ve çıkarım</li>
+                                <li>📊 Duygu analizi ve uygun yanıt</li>
+                                <li>🌙 Koyu/açık tema desteği</li>
+                                <li>📱 Tam responsive tasarım</li>
+                            </ul>
+                            
+                            <p>Hangi yeteneğimi test etmek istiyorsun? 🤔</p>
+                        </div>`
+                    ];
+                    
+                case 'howWork':
+                    return [
+                        `<div class="wikipedia-result">
+                            <h3>⚙️ Nasıl Çalışıyorum?</h3>
+                            <p>${greeting}çok teknik bir soru! Çalışma prensiplerimi basitçe açıklayayım! 🔬</p>
+                            
+                            <p><strong>🎯 Soru Analizi:</strong></p>
+                            <ul>
+                                <li>📝 Orijinal Soru: "${originalMessage}"</li>
+                                <li>🧠 Tespit Edilen Niyet: Çalışma prensibi sorgusu</li>
+                                <li>📊 Anlama Oranı: %${Math.round((analysis.confidence || 0.9) * 100)}</li>
+                            </ul>
+                            
+                            <p><strong>🧠 Çalışma Sistemi:</strong></p>
+                            <ol>
+                                <li><strong>📥 Mesaj Alma:</strong> Senin yazdığın metni alıyorum</li>
+                                <li><strong>🔍 Analiz:</strong> Gelişmiş NLP ile niyetini tespit ediyorum</li>
+                                <li><strong>🎯 Kategorizasyon:</strong> Sorunun türünü belirliyorum</li>
+                                <li><strong>📚 Bilgi Erişimi:</strong> İlgili kaynaklardan bilgi topluyorum</li>
+                                <li><strong>🧮 İşleme:</strong> Bilgileri senin için optimize ediyorum</li>
+                                <li><strong>💬 Yanıt Üretimi:</strong> Kişiselleştirilmiş cevap hazırlıyorum</li>
+                                <li><strong>✨ Sunum:</strong> Görsel ve anlaşılır şekilde sunuyorum</li>
+                            </ol>
+                            
+                            <p><strong>🔧 Kullandığım Teknolojiler:</strong></p>
+                            <ul>
+                                <li>🧠 Doğal Dil İşleme (NLP)</li>
+                                <li>🎯 Pattern Matching (Desen Tanıma)</li>
+                                <li>📊 Sentiment Analysis (Duygu Analizi)</li>
+                                <li>🔍 Wikipedia API Entegrasyonu</li>
+                                <li>💾 Akıllı Önbellek Sistemi</li>
+                                <li>🌐 Gerçek Zamanlı Web Teknolojileri</li>
+                            </ul>
+                            
+                            <p>Bu açıklama yeterli miydi? Daha detayını merak ediyorsan sor! 🤓</p>
+                        </div>`
+                    ];
+                    
+                case 'version':
+                    return [
+                        `<div class="wikipedia-result">
+                            <h3>🚀 Sürüm Bilgileri</h3>
+                            <p>${greeting}şu anda benimle konuştuğun sürüm hakkında bilgi vereyim! 📊</p>
+                            
+                            <p><strong>🎯 Soru Analizi:</strong></p>
+                            <ul>
+                                <li>📝 Orijinal Soru: "${originalMessage}"</li>
+                                <li>🧠 Tespit Edilen Niyet: Sürüm bilgisi sorgusu</li>
+                                <li>📊 Anlama Oranı: %${Math.round((analysis.confidence || 0.9) * 100)}</li>
+                            </ul>
+                            
+                            <p><strong>📋 Mevcut Sürüm:</strong></p>
+                            <ul>
+                                <li>🏷️ <strong>Sürüm:</strong> Chatwell 4.0</li>
+                                <li>📅 <strong>Çıkış Tarihi:</strong> 2024</li>
+                                <li>🏢 <strong>Geliştirici:</strong> Wellme Teknoloji</li>
+                                <li>🌟 <strong>Durum:</strong> En güncel sürüm</li>
+                            </ul>
+                            
+                            <p><strong>🆕 Sürüm 4.0 Yenilikleri:</strong></p>
+                            <ul>
+                                <li>🧠 %300 daha akıllı soru anlama sistemi</li>
+                                <li>🍽️ Gelişmiş yemek tarifi motoru</li>
+                                <li>🖼️ Görsel destekli cevaplar</li>
+                                <li>👤 Google profil entegrasyonu</li>
+                                <li>✍️ Yazım hatası toleransı</li>
+                                <li>🌍 8+ dil desteği</li>
+                                <li>🌙 Koyu tema seçeneği</li>
+                                <li>✨ Gelişmiş animasyonlar</li>
+                                <li>📊 Gerçek zamanlı analiz raporları</li>
+                            </ul>
+                            
+                            <p><strong>📈 Önceki Sürümlerden Farklar:</strong></p>
+                            <ul>
+                                <li>v3.0'dan %400 daha hızlı</li>
+                                <li>v2.0'dan %600 daha akıllı</li>
+                                <li>v1.0'dan tamamen farklı teknoloji</li>
+                            </ul>
+                            
+                            <p>Hangi özelliği test etmek istiyorsun? 🎯</p>
+                        </div>`
+                    ];
+                    
+                default:
+                    return [
+                        `<div class="wikipedia-result">
+                            <h3>🤖 Chatwell 4.0 Hakkında</h3>
+                            <p>${greeting}benim hakkımda soru sorduğunu anlıyorum! 😊</p>
+                            
+                            <p><strong>🎯 Soru Analizi:</strong></p>
+                            <ul>
+                                <li>📝 Orijinal Soru: "${originalMessage}"</li>
+                                <li>🧠 Tespit Edilen Niyet: Genel bilgi sorgusu</li>
+                                <li>📊 Anlama Oranı: %${Math.round((analysis.confidence || 0.8) * 100)}</li>
+                            </ul>
+                            
+                            <p><strong>🌟 Kısaca Ben:</strong></p>
+                            <ul>
+                                <li>🤖 Wellme'nin gelişmiş AI asistanı</li>
+                                <li>🧠 Süper akıllı soru anlama sistemi</li>
+                                <li>🍽️ Yemek tarifi uzmanı</li>
+                                <li>📚 Bilgi araştırma specialisti</li>
+                                <li>💡 Problem çözme danışmanı</li>
+                                <li>🌍 Çok dilli iletişim desteği</li>
+                            </ul>
+                            
+                            <p><strong>💬 Benim hakkımda sorabileceklerin:</strong></p>
+                            <ul>
+                                <li>"Sen kimsin?" - Kimlik bilgileri</li>
+                                <li>"Neler yapabilirsin?" - Yeteneklerim</li>
+                                <li>"Nasıl çalışıyorsun?" - Çalışma prensiplerim</li>
+                                <li>"Hangi sürümsün?" - Sürüm bilgileri</li>
+                            </ul>
+                            
+                            <p>Hangi konuda daha detay istiyorsun? 🤔</p>
+                        </div>`
+                    ];
+            }
+        }
+
+        function analyzeSelfQuestion(processedMessage, originalMessage) {
+            const lowerMessage = processedMessage.toLowerCase();
+            const lowerOriginal = originalMessage.toLowerCase();
+            
+            // Identity questions
+            if (/(?:kim|who)\s+(?:sin|sın|are\s+you)/i.test(lowerMessage) ||
+                /(?:sen|siz)\s+kim/i.test(lowerMessage) ||
+                /(?:chatwell|wellme)\s+(?:kim|nedir|what)/i.test(lowerMessage)) {
+                return 'identity';
+            }
+            
+            // Capability questions
+            if (/(?:neler?\s+)?(?:yapabilir|edebilir|bilir)/i.test(lowerMessage) ||
+                /(?:özellik|yetenek|beceri|fonksiyon)/i.test(lowerMessage) ||
+                /what\s+can\s+you/i.test(lowerMessage)) {
+                return 'capabilities';
+            }
+            
+            // How work questions
+            if (/(?:nasıl\s+çalış|çalışma\s+prensip|how\s+do\s+you\s+work)/i.test(lowerMessage)) {
+                return 'howWork';
+            }
+            
+            // Version questions
+            if (/(?:sürüm|versiyon|version)\s+(?:kaç|ne|what)/i.test(lowerMessage) ||
+                /(?:hangi\s+sürüm|which\s+version)/i.test(lowerMessage)) {
+                return 'version';
+            }
+            
+            return 'general';
+        }
+
+        function getTopicResponse(topic, message, userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            
+            const topicResponses = {
+                technology: `<div class="wikipedia-result">
+                    <h3>💻 Teknoloji Desteği</h3>
+                    <p>${greeting}teknoloji konusunda sana yardımcı olabilirim! 🚀</p>
+                    <p>Hangi teknoloji konusunda bilgi istiyorsun?</p>
+                    <ul>
+                        <li>📱 Akıllı telefon ipuçları</li>
+                        <li>💻 Bilgisayar kullanımı</li>
+                        <li>🌐 İnternet güvenliği</li>
+                        <li>📧 E-posta ve iletişim</li>
+                    </ul>
+                    <p>Spesifik bir sorun mu var? Detayını söyle! 🔧</p>
+                </div>`,
+                
+                health: `<div class="wikipedia-result">
+                    <h3>🏥 Sağlık Bilgileri</h3>
+                    <p>${greeting}sağlık konusunda genel bilgiler verebilirim! 💚</p>
+                    <p><strong>Önemli:</strong> Ciddi sağlık sorunları için mutlaka doktora başvur!</p>
+                    <ul>
+                        <li>🏃‍♂️ Egzersiz önerileri</li>
+                        <li>🥗 Sağlıklı beslenme</li>
+                        <li>😴 Uyku düzeni</li>
+                        <li>🧘‍♀️ Stres yönetimi</li>
+                    </ul>
+                    <p>Hangi konuda bilgi almak istiyorsun? 🤔</p>
+                </div>`,
+                
+                education: `<div class="wikipedia-result">
+                    <h3>🎓 Eğitim Desteği</h3>
+                    <p>${greeting}eğitim konusunda sana yardımcı olabilirim! 📚</p>
+                    <p>Hangi alanda destek istiyorsun?</p>
+                    <ul>
+                        <li>📖 Ders çalışma teknikleri</li>
+                        <li>✍️ Ödev yapma stratejileri</li>
+                        <li>🧠 Hafıza geliştirme</li>
+                        <li>⏰ Zaman yönetimi</li>
+                    </ul>
+                    <p>Özel bir konu mu var? Detayını söyle! 🎯</p>
+                </div>`,
+                
+                travel: `<div class="wikipedia-result">
+                    <h3>✈️ Seyahat Rehberi</h3>
+                    <p>${greeting}seyahat planları mı yapıyorsun? Harika! 🌍</p>
+                    <p>Seyahat konusunda yardımcı olabilirim:</p>
+                    <ul>
+                        <li>🗺️ Gezi planlaması</li>
+                        <li>🎒 Bavul hazırlama</li>
+                        <li>💰 Bütçe önerileri</li>
+                        <li>📸 Fotoğraf ipuçları</li>
+                    </ul>
+                    <p>Nereye gitmeyi planlıyorsun? 🤗</p>
+                </div>`,
+                
+                entertainment: `<div class="wikipedia-result">
+                    <h3>🎬 Eğlence Dünyası</h3>
+                    <p>${greeting}eğlence konusunda konuşalım! 🎉</p>
+                    <p>Hangi tür eğlence seni ilgilendiriyor?</p>
+                    <ul>
+                        <li>🎬 Film önerileri</li>
+                        <li>🎵 Müzik keşfi</li>
+                        <li>🎮 Oyun tavsiyeleri</li>
+                        <li>📚 Kitap önerileri</li>
+                    </ul>
+                    <p>Hangi türü seviyorsun? Sana özel öneriler verebilirim! 😊</p>
+                </div>`
+            };
+            
+            return [topicResponses[topic] || topicResponses.technology];
+        }
+
+        async function getConversationalResponse(message, userName = '') {
+            const greeting = userName ? `${userName}, ` : '';
+            
+            const responses = [
+                `<div class="wikipedia-result">
+                    <h3>💬 Sohbet Edelim</h3>
+                    <p>${greeting}ilginç bir konu! "${message}" hakkında konuşalım. 🤔</p>
+                    <p>Bu konuda sana nasıl yardımcı olabilirim?</p>
+                    <ul>
+                        <li>💡 Pratik öneriler verebilirim</li>
+                        <li>🎯 Farklı bakış açıları sunabilirim</li>
+                        <li>📚 İlgili bilgiler paylaşabilirim</li>
+                        <li>🤝 Birlikte çözüm bulabiliriz</li>
+                    </ul>
+                    <p>Daha spesifik ne merak ediyorsun? 😊</p>
+                </div>`,
+                
+                `<div class="wikipedia-result">
+                    <h3>🌟 Harika Bir Konu!</h3>
+                    <p>${greeting}bu konuyla ilgili sana yardımcı olmaya hazırım! ✨</p>
+                    <p>Neyi öğrenmek veya yapmak istiyorsun?</p>
+                    <ul>
+                        <li>🔍 Detaylı bilgi almak</li>
+                        <li>🛠️ Pratik adımlar öğrenmek</li>
+                        <li>💭 Farklı seçenekleri keşfetmek</li>
+                        <li>🎨 Yaratıcı fikirler bulmak</li>
+                    </ul>
+                    <p>Hangi yönde ilerleyelim? 🚀</p>
+                </div>`
+            ];
+            
+            return [responses[Math.floor(Math.random() * responses.length)]];
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function changeLanguage() {
+            const select = document.getElementById('languageSelect');
+            currentLanguage = select.value;
+            
+            // Update all translatable elements
+            const elements = document.querySelectorAll('[data-tr]');
+            elements.forEach(element => {
+                const key = element.getAttribute('data-tr');
+                if (translations[currentLanguage] && translations[currentLanguage][key]) {
+                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                        element.placeholder = translations[currentLanguage][key];
+                    } else {
+                        element.textContent = translations[currentLanguage][key];
+                    }
+                }
+            });
+
+            // Update placeholder separately
+            const messageInput = document.getElementById('messageInput');
+            const placeholderKey = messageInput.getAttribute('data-placeholder-tr');
+            if (translations[currentLanguage] && translations[currentLanguage][placeholderKey]) {
+                messageInput.placeholder = translations[currentLanguage][placeholderKey];
+            }
+        }
+
+        function toggleDarkTheme() {
+            const toggle = document.getElementById('darkThemeToggle');
+            if (toggle.checked) {
+                document.body.classList.add('dark-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+            }
+        }
+
+        function signInWithGoogle() {
+            // Simulate Google Sign In
+            const mockUser = {
+                name: 'Ahmet Yılmaz',
+                email: 'ahmet@gmail.com',
+                picture: 'https://lh3.googleusercontent.com/a/default-user=s96-c'
+            };
+            
+            // Save to localStorage
+            localStorage.setItem('googleUser', JSON.stringify(mockUser));
+            
+            // Show profile
+            showGoogleProfile(mockUser);
+            
+            // Open real Google Sign In in new tab
+            window.open('https://accounts.google.com/signin', '_blank', 'noopener,noreferrer');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('settingsModal');
+            if (event.target === modal) {
+                closeSettings();
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9886809957d1b8c8',t:'MTc1OTQzMjI1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
